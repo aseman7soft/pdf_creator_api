@@ -58,7 +58,7 @@
         .route .iata { font-size: 11px; font-weight: 700; color: #5e6b7a; direction: ltr; unicode-bidi: isolate; }
         .route .terminal { font-size: 10px; color: #3d4b5c; }
         .route .mid { text-align: center; color: #9fb0c8; padding-top: 18px; }
-        .route .mid .plane { font-size: 20px; color: #e2231a; line-height: 1; }
+        .route .mid .plane { font-size: 20px; color: #e2231a; line-height: 1; display: inline-block; transform: scaleX(-1); }
         .route .mid .line { border-top: 2px dotted #9fb0c8; margin: 4px 6px; }
         .route .mid .dur { font-size: 9.5px; color: #5e6b7a; }
         .times { width: 100%; border-collapse: collapse; background: #f7f9fc; border-radius: 12px; }
@@ -121,7 +121,7 @@
                             </div>
                         </div>
                     </div>
-                    <span class="dir @if(segment.direction == 'return' || segment.direction == 'inbound' || segment.optionIndex == 1)back@endif">@if(segment.direction == 'return' || segment.direction == 'inbound' || segment.direction == 'برگشت' || segment.optionIndex == 1)بلیط برگشت@else بلیط رفت@endif</span>
+                    @if(segment.direction == 'return' || segment.direction == 'inbound' || segment.direction == 'برگشت' || segment.optionIndex == 1)<span class="dir back">بلیط برگشت</span>@endif
                 </div>
 
                 <table class="pax"><tr>

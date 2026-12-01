@@ -9,6 +9,7 @@ use App\Services\Documents\DocumentGenerationService;
 use App\Services\Templates\TemplateRenderService;
 use App\Services\Templates\TemplateSchemaValidator;
 use Database\Seeders\AssetSeeder;
+use Database\Seeders\Support\TravelDocumentCatalog;
 use Database\Seeders\TemplateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -166,6 +167,9 @@ class SeededTemplatesRenderTest extends TestCase
         $this->assertStringContainsString('آرمین احمدی', $oneWayHtml);
         $this->assertStringContainsString('کیش', $oneWayHtml);
         $this->assertStringContainsString('<svg', $oneWayHtml);
+        $this->assertStringNotContainsString('بلیط رفت', $oneWayHtml);
+        $this->assertStringContainsString('ترمینال ۱', $oneWayHtml);
+        $this->assertStringContainsString('ترمینال اصلی', $oneWayHtml);
 
         $round = $this->sample('flight-round-trip.json');
         $roundHtml = $renderer->render($flight, $validator->validate($flight, $round))->html;
@@ -275,7 +279,7 @@ class SeededTemplatesRenderTest extends TestCase
         $html = $renderer->render($flight, $validator->validate($flight, $data))->html;
 
         $this->assertSame(4, substr_count($html, '<div class="ticket">'));
-        $this->assertStringContainsString('بلیط رفت', $html);
+        $this->assertStringNotContainsString('بلیط رفت', $html);
         $this->assertStringContainsString('بلیط برگشت', $html);
         $this->assertStringContainsString('فرودگاه بین‌المللی مهرآباد', $html);
         $this->assertStringContainsString('هواپیمایی یزد', $html);
@@ -290,6 +294,146 @@ class SeededTemplatesRenderTest extends TestCase
         $this->assertStringContainsString('۳۰٪', $html);
         $this->assertStringNotContainsString('FH-HIDDEN-1', $html);
         $this->assertStringNotContainsString('SUP-HIDDEN-1', $html);
+    }
+
+    public function test_flight_ticket_outbound_has_no_going_badge_and_plane_faces_destination(): void
+    {
+        $renderer = $this->app->make(TemplateRenderService::class);
+        $validator = $this->app->make(TemplateSchemaValidator::class);
+        $flight = Template::query()->where('slug', 'flight-ticket')->firstOrFail();
+        $source = TravelDocumentCatalog::html('flight-ticket.html');
+
+        $this->assertSame($source, $flight->html);
+        $this->assertStringNotContainsString('بلیط رفت', $source);
+        $this->assertStringContainsString('بلیط برگشت', $source);
+        $this->assertStringContainsString(
+            '.route .mid .plane { font-size: 20px; color: #e2231a; line-height: 1; display: inline-block; transform: scaleX(-1); }',
+            $source,
+        );
+        $this->assertSame(1, substr_count($source, 'scaleX(-1)'));
+
+        $route = $this->between($source, '<table class="route">', '</table>');
+        $this->assertLessThan(
+            mb_strpos($route, 'segment.to_city_name'),
+            mb_strpos($route, 'segment.from_city_name'),
+        );
+        $this->assertStringContainsString('segment.from_terminal', $route);
+        $this->assertStringContainsString('segment.to_terminal', $route);
+        $this->assertStringContainsString('· ترمینال', $route);
+
+        $outbound = $this->renderFlight($renderer, $validator, $flight, $this->yazdTehranTicket([
+            'direction' => 'outbound',
+            'from_terminal' => '2',
+            'to_terminal' => '1',
+        ]));
+        $this->assertStringNotContainsString('بلیط رفت', $outbound);
+        $this->assertStringNotContainsString('class="dir', $outbound);
+        $this->assertStringNotContainsString('بلیط برگشت', $outbound);
+        $this->assertStringContainsString('scaleX(-1)', $outbound);
+        $this->assertOriginBeforeDestination($outbound, 'یزد', 'تهران');
+        $this->assertOriginBeforeDestination($outbound, 'AZD', 'THR');
+        $this->assertStringContainsString('ترمینال ۲', $outbound);
+        $this->assertStringContainsString('ترمینال ۱', $outbound);
+
+        $withoutTerminals = $this->renderFlight($renderer, $validator, $flight, $this->yazdTehranTicket([
+            'direction' => 'outbound',
+            'from_terminal' => '',
+            'to_terminal' => '',
+        ]));
+        $this->assertStringNotContainsString('ترمینال', $withoutTerminals);
+        $this->assertStringNotContainsString('بلیط رفت', $withoutTerminals);
+
+        $originOnly = $this->renderFlight($renderer, $validator, $flight, $this->yazdTehranTicket([
+            'direction' => 'outbound',
+            'from_terminal' => '2',
+        ]));
+        $this->assertSame(1, substr_count($originOnly, 'ترمینال'));
+        $this->assertStringContainsString('ترمینال ۲', $originOnly);
+
+        foreach (['return', 'inbound', 'برگشت'] as $direction) {
+            $return = $this->renderFlight($renderer, $validator, $flight, $this->yazdTehranTicket([
+                'direction' => $direction,
+            ]));
+            $this->assertStringContainsString('بلیط برگشت', $return);
+            $this->assertStringContainsString('class="dir back"', $return);
+            $this->assertStringNotContainsString('بلیط رفت', $return);
+            $this->assertOriginBeforeDestination($return, 'یزد', 'تهران');
+        }
+
+        $byOption = $this->renderFlight($renderer, $validator, $flight, $this->yazdTehranTicket([
+            'optionIndex' => 1,
+        ]));
+        $this->assertStringContainsString('بلیط برگشت', $byOption);
+        $this->assertStringNotContainsString('بلیط رفت', $byOption);
+    }
+
+    public function test_flight_ticket_reseed_migration_updates_stale_html_and_keeps_other_rows(): void
+    {
+        $flight = Template::query()->where('slug', 'flight-ticket')->firstOrFail();
+        $hotel = Template::query()->where('slug', 'hotel-voucher')->firstOrFail();
+        $hotelHtml = $hotel->html;
+        $hotelVersionId = $hotel->versions()->value('id');
+        $flightVersions = $flight->versions()->count();
+
+        $flight->variables()->create([
+            'name' => 'legacy_note',
+            'label' => 'یادداشت قدیمی',
+            'type' => 'string',
+            'is_required' => false,
+            'sort_order' => 99,
+        ]);
+        $flight->forceFill([
+            'html' => '<div>STALE بلیط رفت</div>',
+        ])->save();
+
+        $path = database_path('migrations/2026_12_01_150000_reseed_flight_ticket_direction.php');
+        $migration = require $path;
+        $migration->up();
+
+        $flight->refresh();
+        $this->assertStringContainsString('STALE بلیط رفت', $flight->html);
+
+        $previousEnv = $this->app['env'];
+        $this->app->instance('env', 'production');
+
+        try {
+            $this->assertFalse($this->app->runningUnitTests());
+            $migration->up();
+        } finally {
+            $this->app->instance('env', $previousEnv);
+        }
+
+        $flight->refresh();
+        $expected = TravelDocumentCatalog::html('flight-ticket.html');
+        $this->assertSame($expected, $flight->html);
+        $this->assertStringNotContainsString('بلیط رفت', $flight->html);
+        $this->assertStringContainsString('scaleX(-1)', $flight->html);
+        $this->assertStringContainsString('segment.from_terminal', $flight->html);
+        $this->assertStringContainsString('segment.to_terminal', $flight->html);
+        $this->assertLessThan(
+            mb_strpos($flight->html, 'segment.to_city_name'),
+            mb_strpos($flight->html, 'segment.from_city_name'),
+        );
+        $this->assertTrue($flight->variables()->where('name', 'legacy_note')->exists());
+        $this->assertTrue($flight->variables()->where('name', 'pnr')->exists());
+        $this->assertSame($flightVersions + 1, $flight->versions()->count());
+        $this->assertSame('اصلاح جهت هواپیما در مسیر و حذف برچسب بلیط رفت', $flight->versions()->first()?->note);
+        $this->assertSame($hotelHtml, $hotel->fresh()->html);
+        $this->assertNotNull($hotelVersionId);
+        $this->assertTrue($hotel->versions()->whereKey($hotelVersionId)->exists());
+
+        $renderer = $this->app->make(TemplateRenderService::class);
+        $validator = $this->app->make(TemplateSchemaValidator::class);
+        $rendered = $this->renderFlight($renderer, $validator, $flight, $this->yazdTehranTicket([
+            'direction' => 'outbound',
+            'from_terminal' => '2',
+            'to_terminal' => '4',
+        ]));
+        $this->assertStringNotContainsString('بلیط رفت', $rendered);
+        $this->assertOriginBeforeDestination($rendered, 'یزد', 'تهران');
+        $this->assertStringContainsString('scaleX(-1)', $rendered);
+        $this->assertStringContainsString('ترمینال ۲', $rendered);
+        $this->assertStringContainsString('ترمینال ۴', $rendered);
     }
 
     public function test_show_abs_reservation_templates_hide_supplier_codes(): void
@@ -359,6 +503,61 @@ class SeededTemplatesRenderTest extends TestCase
         $this->assertStringNotContainsString('cancel_hub', $mixed);
         $this->assertStringNotContainsString('CX-SUP-1', $mixed);
         $this->assertStringNotContainsString('cx_19ff', $mixed);
+    }
+
+    /**
+     * One passenger on یزد → تهران, the show_abs example (reservation 43123).
+     *
+     * @param  array<string, mixed>  $segment
+     * @return array<string, mixed>
+     */
+    private function yazdTehranTicket(array $segment): array
+    {
+        return [
+            're_code' => '43123',
+            'pnr' => '43123',
+            'trip_type' => 'one_way',
+            'passengers' => [
+                ['firstName' => 'نمونه', 'lastName' => 'مسافر', 'codeMeli' => '0011111111'],
+            ],
+            'segments' => [array_merge([
+                'from_city_name' => 'یزد',
+                'from_code' => 'AZD',
+                'to_city_name' => 'تهران',
+                'to_code' => 'THR',
+                'airline' => 'ماهان',
+                'airline_code' => 'W5',
+                'flight_number' => 'W5 123',
+            ], $segment)],
+        ];
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function renderFlight(TemplateRenderService $renderer, TemplateSchemaValidator $validator, Template $flight, array $data): string
+    {
+        return $renderer->render($flight, $validator->validate($flight, $data))->html;
+    }
+
+    private function assertOriginBeforeDestination(string $html, string $origin, string $destination): void
+    {
+        $originAt = mb_strpos($html, $origin);
+        $destinationAt = mb_strpos($html, $destination);
+
+        $this->assertNotFalse($originAt);
+        $this->assertNotFalse($destinationAt);
+        $this->assertLessThan($destinationAt, $originAt);
+    }
+
+    private function between(string $html, string $start, string $end): string
+    {
+        $from = mb_strpos($html, $start);
+        $this->assertNotFalse($from);
+        $to = mb_strpos($html, $end, $from);
+        $this->assertNotFalse($to);
+
+        return mb_substr($html, $from, $to - $from);
     }
 
     /**
