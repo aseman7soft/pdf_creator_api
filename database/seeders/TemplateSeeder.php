@@ -14,6 +14,7 @@ class TemplateSeeder extends Seeder
     {
         $this->seedTravelDocuments();
         $this->seedShowAbsDocuments();
+        $this->seedTahvilDocuments();
         $this->seedInvoice();
         $this->seedTourItinerary();
     }
@@ -85,6 +86,38 @@ class TemplateSeeder extends Seeder
             'reservation-document.html',
             TravelDocumentCatalog::reservationDocumentVariables(),
         );
+    }
+
+    /**
+     * Upsert the six Aseman tahvil / تعهدنامه sheets. No running header or
+     * footer: the signature block is part of the body, and page numbers are off.
+     */
+    public function seedTahvilDocuments(): void
+    {
+        $template = Template::query()->updateOrCreate(
+            ['slug' => 'tahvil-document'],
+            [
+                'name' => 'تعهدنامه‌های تحویل',
+                'category' => 'tahvil',
+                'description' => 'برگه A4 تعهدنامه و رسید تحویل آسمان هفتم برای شش نوع سند. بدون سربرگ چاپی و بدون شماره صفحه.',
+                'html' => TravelDocumentCatalog::html('tahvil-document.html'),
+                'header_html' => null,
+                'footer_html' => null,
+                'is_active' => true,
+                'locale' => 'fa',
+                'page_size' => 'A4',
+                'orientation' => 'portrait',
+                'margins' => ['top' => 12, 'right' => 15, 'bottom' => 16, 'left' => 15],
+                'pdf_options' => [
+                    'print_background' => true,
+                    'scale' => 1.0,
+                    'display_header_footer' => false,
+                    'prefer_css_page_size' => true,
+                ],
+            ],
+        );
+
+        $this->syncVariables($template, TravelDocumentCatalog::tahvilVariables());
     }
 
     /**

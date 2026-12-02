@@ -1,0 +1,14 @@
+{
+  "doc_type": "mobile_receipt",
+  "submission_id": 19,
+  "full_name": "کیان رضایی",
+  "code_meli": "0012345678",
+  "department": "فروش",
+  "delivery_date": "1404/08/20",
+  "item_model": "Samsung A55",
+  "accessories": "شارژر و گلس",
+  "condition": "کارکرده",
+  "signed": true,
+  "signed_date": "1404/08/20",
+  "signature_image": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="
+}

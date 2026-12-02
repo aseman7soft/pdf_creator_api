@@ -273,4 +273,41 @@ final class TravelDocumentCatalog
             ['name' => 'hub_public_id', 'label' => 'شناسه هاب', 'type' => 'string', 'is_required' => false, 'description' => 'شناسه سمت تأمین‌کننده. پذیرفته می‌شود ولی چاپ نمی‌شود.', 'validation_rules' => 'max:80', 'sort_order' => 92],
         ];
     }
+
+    /**
+     * tahvil-document. Dates are Latin-digit Jalali strings; the template does
+     * not run the digits filter. Images are data: URIs.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public static function tahvilVariables(): array
+    {
+        return [
+            ['name' => 'doc_type', 'label' => 'نوع سند', 'type' => 'string', 'is_required' => true, 'description' => 'social_commitment | mobile_receipt | physical_equipment | seal_receipt | simcard_receipt | software_training', 'validation_rules' => 'in:social_commitment,mobile_receipt,physical_equipment,seal_receipt,simcard_receipt,software_training', 'sort_order' => 1],
+            ['name' => 'submission_id', 'label' => 'شناسه فرم', 'type' => 'integer', 'is_required' => false, 'description' => 'شناسه tahvil_submissions. روی برگه چاپ نمی‌شود.', 'min_value' => 1, 'sort_order' => 2],
+            ['name' => 'full_name', 'label' => 'نام و نام خانوادگی', 'type' => 'string', 'is_required' => false, 'description' => 'نام و نام خانوادگی کارمند. خالی، — یا — — به صورت نقطه‌چین چاپ می‌شود.', 'sort_order' => 3],
+            ['name' => 'father_name', 'label' => 'نام پدر', 'type' => 'string', 'is_required' => false, 'sort_order' => 4],
+            ['name' => 'code_meli', 'label' => 'کد ملی', 'type' => 'string', 'is_required' => false, 'sort_order' => 5],
+            ['name' => 'personnel_code', 'label' => 'شماره کاری', 'type' => 'string', 'is_required' => false, 'description' => 'فقط در تعهدنامه شبکه‌های اجتماعی، و فقط وقتی مقدار دارد.', 'sort_order' => 6],
+            ['name' => 'position', 'label' => 'سمت', 'type' => 'string', 'is_required' => false, 'sort_order' => 7],
+            ['name' => 'department', 'label' => 'بخش', 'type' => 'string', 'is_required' => false, 'sort_order' => 8],
+            ['name' => 'delivery_date', 'label' => 'تاریخ تحویل', 'type' => 'string', 'is_required' => false, 'description' => 'تاریخ جلالی با رقم لاتین، مثلاً 1404/09/11. فیلتر digits اعمال نمی‌شود.', 'sort_order' => 9],
+            ['name' => 'item_model', 'label' => 'مدل کالا', 'type' => 'string', 'is_required' => false, 'sort_order' => 10],
+            ['name' => 'accessories', 'label' => 'متعلقات', 'type' => 'string', 'is_required' => false, 'description' => 'اگر خالی باشد فقط عبارت «با متعلقات» چاپ می‌شود.', 'sort_order' => 11],
+            ['name' => 'condition', 'label' => 'وضعیت کالا', 'type' => 'string', 'is_required' => false, 'description' => 'اگر خالی باشد «نو» چاپ می‌شود.', 'sort_order' => 12],
+            ['name' => 'item_description', 'label' => 'شرح کالا', 'type' => 'text', 'is_required' => false, 'description' => 'متن چندخطی تجهیزات فیزیکی.', 'validation_rules' => 'max:2000', 'sort_order' => 13],
+            ['name' => 'seal_description', 'label' => 'شرح مُهر', 'type' => 'string', 'is_required' => false, 'sort_order' => 14],
+            ['name' => 'mobile_number', 'label' => 'شماره سیم‌کارت', 'type' => 'string', 'is_required' => false, 'sort_order' => 15],
+            ['name' => 'software_name', 'label' => 'نام نرم‌افزار', 'type' => 'string', 'is_required' => false, 'sort_order' => 16],
+            ['name' => 'training_date', 'label' => 'تاریخ آموزش', 'type' => 'string', 'is_required' => false, 'description' => 'تاریخ جلالی با رقم لاتین.', 'sort_order' => 17],
+            ['name' => 'trainer_name', 'label' => 'نام مدرس', 'type' => 'string', 'is_required' => false, 'sort_order' => 18],
+            ['name' => 'training_topics', 'label' => 'سرفصل‌های آموزش', 'type' => 'array', 'is_required' => false, 'description' => 'آرایهٔ رشته. اگر خالی باشد دو ردیف نقطه‌چین چاپ می‌شود.', 'sort_order' => 19],
+            ['name' => 'employee_full_name', 'label' => 'نام امضاکننده', 'type' => 'string', 'is_required' => false, 'description' => 'ستون نام در فوتر رسید مُهر.', 'sort_order' => 20],
+            ['name' => 'signed', 'label' => 'امضا شده', 'type' => 'boolean', 'is_required' => false, 'description' => 'true یعنی تاریخ و تصویر امضا چاپ شود. وگرنه جای خالی تاریخ و خط امضا.', 'sort_order' => 21],
+            ['name' => 'signed_date', 'label' => 'تاریخ امضا', 'type' => 'string', 'is_required' => false, 'description' => 'تاریخ جلالی با رقم لاتین. فقط وقتی signed برقرار است.', 'sort_order' => 22],
+            ['name' => 'signature_image', 'label' => 'تصویر امضا', 'type' => 'string', 'is_required' => false, 'description' => 'data:image/...;base64,... فقط وقتی signed برقرار است در img قرار می‌گیرد.', 'sort_order' => 23],
+            ['name' => 'seal_image', 'label' => 'تصویر مُهر', 'type' => 'string', 'is_required' => false, 'description' => 'data:image/...;base64,...', 'sort_order' => 24],
+            ['name' => 'letterhead_mm', 'label' => 'ارتفاع سربرگ (میلی‌متر)', 'type' => 'integer', 'is_required' => false, 'default_value' => '42', 'description' => 'فضای خالی بالای صفحه اول. حاشیه @page دوازده میلی‌متر است و بقیه با فاصله‌گذار پر می‌شود.', 'min_value' => 0, 'sort_order' => 25],
+        ];
+    }
 }

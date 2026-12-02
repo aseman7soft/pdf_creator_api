@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="utf-8">
+    <title>تعهدنامه</title>
+    <style>
+        @font-face { font-family: 'Vazirmatn'; src: url('asset://vazirmatn-regular') format('woff2'); font-weight: 400; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Vazirmatn'; src: url('asset://vazirmatn-bold') format('woff2'); font-weight: 600; font-style: normal; font-display: swap; }
+        @font-face { font-family: 'Vazirmatn'; src: url('asset://vazirmatn-bold') format('woff2'); font-weight: 700; font-style: normal; font-display: swap; }
+        * { box-sizing: border-box; }
+        @page { size: A4; margin: 12mm 15mm 16mm; }
+        html, body { margin: 0; padding: 0; }
+        body { font-family: 'Vazirmatn', Tahoma, sans-serif; direction: rtl; margin: 0; color: #111827; font-size: 11.5pt; line-height: 1.85; text-align: justify; }
+        .letterhead { display: block; margin: 0; padding: 0; }
+        .tahvil-doc-body { direction: rtl; text-align: justify; }
+        .tahvil-doc-bismillah { text-align: center; font-size: 14pt; font-weight: 600; color: #1e293b; margin: 0 0 5mm; width: 100%; display: block; }
+        .tahvil-doc-title { text-align: center; font-size: 16pt; font-weight: 700; color: #0f172a; margin: 0 0 7mm; letter-spacing: 0; width: 100%; display: block; }
+        .tahvil-doc-title::after { content: ''; display: block; width: 72px; height: 3px; background: #1e3a5f; margin: 8px auto 0; border-radius: 2px; }
+        .tahvil-doc-body p { margin: 0 0 0.6em; text-indent: 0; }
+        .tahvil-field { display: inline; font-weight: 700; color: #0f172a; border-bottom: 1px dotted #94a3b8; padding: 0 3px 1px; }
+        .tahvil-field--empty { font-weight: 400; color: #94a3b8; letter-spacing: 2px; }
+        .tahvil-ol { margin: 0.6em 0 0.9em; padding-right: 1.4em; padding-left: 0; }
+        .tahvil-ol li { margin-bottom: 0.5em; padding-right: 0.25em; break-inside: avoid; page-break-inside: avoid; }
+        .tahvil-item-box { border: 1px solid #cbd5e1; background: #f8fafc; padding: 10px 14px; margin: 0.6em 0 0.9em; border-radius: 4px; line-height: 1.95; white-space: pre-line; }
+        .tahvil-social-grid { font-size: 10.5pt; line-height: 1.85; margin: 0.6em 0 0.9em; padding: 10px 12px; border: 1px solid #e2e8f0; background: #fafbfc; border-radius: 4px; }
+        .tahvil-social-grid strong { color: #334155; min-width: 72px; display: inline-block; }
+        .tahvil-seal-preview { text-align: center; margin: 0.8em 0; padding: 10px; border: 1px dashed #cbd5e1; border-radius: 6px; background: #fafafa; }
+        .tahvil-seal-preview img { max-height: 90px; max-width: 150px; object-fit: contain; }
+        .tahvil-doc-footer { margin-top: 8mm; padding-top: 4mm; border-top: 1px solid #cbd5e1; display: table; width: 100%; table-layout: fixed; page-break-inside: avoid; break-inside: avoid; }
+        .tahvil-doc-footer__date { display: table-cell; vertical-align: bottom; font-size: 12pt; text-align: right; width: 50%; padding-left: 12px; }
+        .tahvil-signature-block { display: table-cell; vertical-align: bottom; text-align: center; width: 50%; }
+        .tahvil-signature-block__label { font-size: 11pt; color: #475569; margin-bottom: 4px; }
+        .tahvil-employee-name { margin-bottom: 8px; font-weight: 600; }
+        .tahvil-signature-block__img { max-height: 65px; max-width: 170px; object-fit: contain; display: block; margin: 0 auto 4px; }
+        .tahvil-signature-block__line { border-top: 1px solid #334155; padding-top: 6px; font-size: 11pt; min-width: 120px; max-width: 160px; margin: 40px auto 0; }
+        .tahvil-signature-block__line--signed { margin-top: 6px; }
+        .tahvil-doc-footer--cols { display: table; width: 100%; table-layout: fixed; }
+        .tahvil-doc-footer--cols .tahvil-signature-block { display: table-cell; vertical-align: bottom; width: 50%; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="letterhead" style="height: {{ max(0, (letterhead_mm ?? 42) - 12) }}mm;"></div>
+    <div class="tahvil-doc-body">
+@if(doc_type == 'social_commitment')
+    <p class="tahvil-doc-bismillah">بسمـه تعالـی</p>
+    <h1 class="tahvil-doc-title">تعهدنامـه</h1>
+
+    <p>
+        بدینوسیله اینجانب
+        @if(full_name && full_name != '—' && full_name != '— —')<span class="tahvil-field">{{ full_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        فرزند @if(father_name && father_name != '—' && father_name != '— —')<span class="tahvil-field">{{ father_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        کدملی @if(code_meli && code_meli != '—' && code_meli != '— —')<span class="tahvil-field">{{ code_meli }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        @if(personnel_code && personnel_code != '—' && personnel_code != '— —')
+            با شماره کاری <span class="tahvil-field">{{ personnel_code }}</span>
+        @endif
+        که در آژانس مسافرتی آسمان هفتم در سمت
+        @if(position && position != '—' && position != '— —')<span class="tahvil-field">{{ position }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        به کار مشغول می‌باشم و به عنوان مجری تبلیغات ویدئویی و ادمین پیج‌های
+    </p>
+
+    <div class="tahvil-social-grid">
+        <strong>Instagram:</strong> Asemanehaftom_agency &nbsp; Fun_As7 &nbsp; Leivadubai &nbsp; Radmantour &nbsp; Astraveldubai<br>
+<strong>Telegram:</strong> as7th &nbsp; iran_top_travel_agencies<br>
+<strong>YouTube:</strong> as7th<br>
+<strong>Facebook:</strong> Leivadubai<br>
+<strong>LinkedIn:</strong> asemanehaftomsite@gmail.com<br>
+<strong>TikTok:</strong> Leivadubai<br>
+<strong>Aparat:</strong> as7th<br>
+<strong>Bale:</strong> iran_top_travel_agencies &nbsp; asemanehaftom
+    </div>
+
+    <p>با این مجموعه همکاری می‌نمایم و با اقرار و اذعان به این نکته قابل تامل که در آژانس مزبور به منظور ارتقاء مهارت‌های شغلی و نیز کسب تجارب در حین اشتغال، زمان و هزینه صرف گردیده لذا متعهد و ملزم به موارد ذیل می‌گردم:</p>
+
+    <ol class="tahvil-ol">
+        <li>کلیه اطلاعات فنی، محتوایی، آموزشی، نرم‌افزاری و تولیدات تبلیغاتی و مدارک مربوطه که از طرف مجموعه در طول مدت همکاری در اختیار این‌جانب قرار گرفته تماماً به رسم امانت باشد و همچنین صداقت، امانت‌داری و حفظ اسرار کار در طول مدت همکاری و حتی بعد از آن را به طور کامل رعایت نمایم و به هیچ عنوان طرح‌ها و روش‌های تبلیغاتی مزبور را در اختیار شخص یا اشخاص دیگر قرار ندهم.</li>
+        <li>به هیچ عنوان از محتوای ضبط شده و تولید شده در پیج اینستاگرام شخصی و کلیه فضاهای مجازی دیگر استفاده ننمایم.</li>
+        <li>کپی‌برداری از محتوای تولید شده و استفاده در فضاهای مجازی و صفحات شخصی و دیگر صفحات غیرمجاز بوده و در صورت مشاهده، آژانس مسافرتی آسمان هفتم نسبت به پایان همکاری و دریافت کلیه خسارات مختار است.</li>
+        <li>ارجح کردن منافع آژانس مسافرتی آسمان هفتم بر منفعت شخصی جز اولویت اصلی این‌جانب باشد.</li>
+        <li>در صورت عدم عمل به تعهدات فوق توسط این‌جانب، آژانس مسافرتی آسمان هفتم اختیار تام دارد تا نسبت به دریافت خسارت وارده راساً اقدام نماید و کلیه هزینه‌های انجام شده شامل: آموزش – ضبط و فیلم‌برداری – تهیه تدوین و ادیت و ... را تماماً به عنوان خسارت و تضمین این تعهدنامه از این‌جانب اخذ نماید. و در صورت لزوم پیگیری خود را از طریق مراجع قضایی ذی‌ربط دنبال نماید.</li>
+    </ol>
+@elseif(doc_type == 'mobile_receipt')
+    <h1 class="tahvil-doc-title">تعهد دریافت تلفن همراه</h1>
+
+    <p>
+        اینجانب
+        @if(full_name && full_name != '—' && full_name != '— —')<span class="tahvil-field">{{ full_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        به کد ملی @if(code_meli && code_meli != '—' && code_meli != '— —')<span class="tahvil-field">{{ code_meli }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        مشغول در بخش @if(department && department != '—' && department != '— —')<span class="tahvil-field">{{ department }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        در تاریخ @if(delivery_date && delivery_date != '—' && delivery_date != '— —')<span class="tahvil-field">{{ delivery_date }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        تلفن همراه مدل @if(item_model && item_model != '—' && item_model != '— —')<span class="tahvil-field">{{ item_model }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        @if(accessories && accessories != '—' && accessories != '— —')
+            با متعلقات <span class="tahvil-field">{{ accessories }}</span>
+        @else
+            با متعلقات
+        @endif
+        (<span class="tahvil-field">@if(condition && condition != '—' && condition != '— —'){{ condition }}@elseنو@endif</span>)
+        تحویل گرفتم. این کالا جهت امور جاری و محوله در اختیار این‌جانب می‌باشد، لذا موارد ذیل را رعایت و ملزم به اجرای قوانین شرکت آسمان هفتم می‌باشم.
+    </p>
+
+    <ol class="tahvil-ol">
+        <li>از قراردادن کالای شرکت در اختیار افراد غیر، جداً خودداری می‌گردد.</li>
+        <li>با توجه به اینکه مورد مذکور جهت استفاده کاری شخص بنده در طول ساعات کاری می‌باشد، لذا در صورت استفاده شخصی، آسیب‌رسانی و هر نوع اقدام نامناسب نسبت به کالای مد‌نظر و نیاز به تمدید آن، این‌جانب نسبت به پرداخت خسارات و هزینه‌های جاری اقدام خواهم نمود.</li>
+    </ol>
+
+    <p>در پایان متعهد می‌گردم همراه با سیاست‌های شرکت آسمان هفتم قدم برداشته و درخصوص استفاده از مواردی که جهت سهولت و اجرای امور در اختیار بنده قرار گرفته، کلیه دستورات‌العمل‌های ابلاغی از سوی مدیرعامل را در دستور کار خود قرار دهم.</p>
+@elseif(doc_type == 'physical_equipment')
+    <h1 class="tahvil-doc-title">تعهدنامه دریافت تجهیزات فیزیکی</h1>
+
+    <p>
+        اینجانب
+        @if(full_name && full_name != '—' && full_name != '— —')<span class="tahvil-field">{{ full_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        به کد ملی @if(code_meli && code_meli != '—' && code_meli != '— —')<span class="tahvil-field">{{ code_meli }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        مشغول به فعالیت در بخش @if(department && department != '—' && department != '— —')<span class="tahvil-field">{{ department }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        اعلام می‌نمایم با دریافت و تحویل کالای
+    </p>
+
+    <div class="tahvil-item-box">{{ item_description }}</div>
+
+    <p>
+        در تاریخ @if(delivery_date && delivery_date != '—' && delivery_date != '— —')<span class="tahvil-field">{{ delivery_date }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        که جهت امور جاری شرکت آسمان هفتم در اختیار این‌جانب می‌باشد، موارد ذیل را رعایت و ملزم به اجرای قوانین شرکت آسمان هفتم می‌باشم.
+    </p>
+
+    <ol class="tahvil-ol">
+        <li>از قراردادن کالای شرکت در اختیار افراد غیر، جداً خودداری می‌گردد.</li>
+        <li>با توجه به اینکه مورد مذکور جهت استفاده کاری شخص بنده در طول ساعات کاری می‌باشد، لذا در صورت استفاده شخصی، آسیب‌رسانی و هر نوع اقدام نامناسب نسبت به کالای مد‌نظر و نیاز به تمدید آن، این‌جانب نسبت به پرداخت خسارات و هزینه‌های جاری اقدام خواهم نمود.</li>
+    </ol>
+
+    <p>در پایان متعهد می‌گردم همراه با سیاست‌های شرکت آسمان هفتم قدم برداشته و در خصوص استفاده از مواردی که جهت سهولت و اجرای امور در اختیار بنده قرار گرفته، کلیه دستورالعمل‌های ابلاغی از سوی مدیرعامل را در دستور کار خود قرار دهم.</p>
+@elseif(doc_type == 'seal_receipt')
+    <p class="tahvil-doc-bismillah">بسمه تعالی</p>
+    <h1 class="tahvil-doc-title">تعهد نامه مُهر</h1>
+
+    <p>
+        اینجانب @if(full_name && full_name != '—' && full_name != '— —')<span class="tahvil-field">{{ full_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        فرزند @if(father_name && father_name != '—' && father_name != '— —')<span class="tahvil-field">{{ father_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        به کد ملی @if(code_meli && code_meli != '—' && code_meli != '— —')<span class="tahvil-field">{{ code_meli }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        یک عدد مُهر
+        @if(seal_image)
+            (تصویر مُهر در فرم منعکس می‌باشد)
+        @endif
+        مربوط به بخش
+        @if(department && department != '—' && department != '— —')<span class="tahvil-field">{{ department }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        @if(seal_description && seal_description != '—' && seal_description != '— —')
+            — {{ seal_description }}
+        @endif
+        را از مدیر عامل شرکت جناب آقای سعید روانفر جهت انجام امور جاری و اداری مجموعه با شرح اعلام شفاهی از سوی مدیر عامل به صورت امانت دریافت کردم.
+    </p>
+
+    <p>بدینوسیله متعهد می‌گردم صرفاً جهت امور محوله و محدود به شرح وظایف اعلام شده از این مُهر استفاده نموده و در صورت هرگونه تخلف متعهد به پاسخگویی خواهم بود. بدیهی است در پایان انجام مأموریت کاری و اداری خود متعهد به استرداد مُهر مذکور و دریافت رسید تحویل از مدیرعامل می‌باشم.</p>
+
+    @if(seal_image)
+    <div class="tahvil-seal-preview">
+        <strong>تصویر مُهر</strong><br>
+        <img src="{{ seal_image }}" alt="مُهر">
+    </div>
+    @endif
+@elseif(doc_type == 'simcard_receipt')
+    <h1 class="tahvil-doc-title">تعهدنامه دریافت سیم کارت</h1>
+
+    <p>
+        اینجانب خانم / آقای
+        @if(full_name && full_name != '—' && full_name != '— —')<span class="tahvil-field">{{ full_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        اعلام می‌نمایم با دریافت و تحویل خط موبایل به شماره
+        @if(mobile_number && mobile_number != '—' && mobile_number != '— —')<span class="tahvil-field">{{ mobile_number }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        که جهت امور جاری شرکت آسمان هفتم در اختیار اینجانب می‌باشد، موارد ذیل را رعایت و ملزم به اجرای قوانین شرکت آسمان هفتم می‌باشم.
+    </p>
+
+    <ol class="tahvil-ol">
+        <li>از قراردادن تلفن همراه شرکت در اختیار افراد غیر، جداً خودداری شود.</li>
+        <li>نظر به اینکه تلفن همراه جهت امور شرکت آسمان هفتم در اختیار اینجانب می‌باشد لذا هرگونه سوءاستفاده در محاکم قضایی و موارد حقوقی به عهده اینجانب می‌باشد.</li>
+        <li>با توجه به اینکه تلفن همراه مذکور بیشتر دریافت‌کننده تماس می‌باشد، لذا مبلغ ۲۰۰,۰۰۰ ریال از طرف شرکت در نظر گرفته شده و مبلغ مازاد آن توسط اینجانب پرداخت خواهد شد و نیز در صورت استفاده شخصی نسبت به پرداخت هزینه‌های جاری اقدام خواهم نمود. در پایان متعهد می‌گردم همراه با سیاست‌های شرکت آسمان هفتم قدم برداشته و در خصوص استفاده از این سیم‌کارت کلیه دستورالعمل‌های ابلاغی از سوی مدیرعامل را در دستور کار خود قرار دهم.</li>
+        <li>از شبکه‌های اجتماعی مربوط به این شماره صرفاً جهت امور جاری شرکت آسمان هفتم استفاده نمایم و هیچ‌گونه استفاده شخصی و غیره ننمایم.</li>
+        <li>از مخاطبین، گروه‌ها، کانال‌ها، پیام‌ها و غیره مربوط به این شماره حفظ و نگهداری نمایم، نسبت به تهیه نسخه پشتیبان به صورت روزانه اقدام کنم و تحت هیچ شرایطی اکانت‌های مربوط به این شماره را حذف (Delete Account) ننمایم.</li>
+    </ol>
+@elseif(doc_type == 'software_training')
+    <h1 class="tahvil-doc-title">فرم تعهدنامه شرکت در دوره آموزشی و به‌کارگیری نرم‌افزار</h1>
+
+    <p>
+        اینجانب
+        @if(full_name && full_name != '—' && full_name != '— —')<span class="tahvil-field">{{ full_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif،
+        با آگاهی کامل از اهمیت به‌کارگیری صحیح و به‌موقع ابزارهای نرم‌افزاری در ارتقای کیفیت خدمات‌رسانی به مسافران و تسریع در امور بدین‌وسیله متعهد می‌گردم که در دوره آموزشی نرم‌افزار
+        @if(software_name && software_name != '—' && software_name != '— —')<span class="tahvil-field">{{ software_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        با رعایت دقیق مفاد زیر شرکت نموده‌ام:
+    </p>
+
+    <ol class="tahvil-ol">
+        <li><strong>تلاش برای تسلط کامل:</strong> تلاش کردم تا مفاهیم آموزش‌دیده را به‌طور کامل فراگرفته و سوالات و اشکالات خود را حین آموزش مرتفع نموده‌ام.</li>
+        <li><strong>به‌کارگیری در سازمان و تسریع امور:</strong> متعهد می‌شوم دانش و مهارت‌های کسب‌شده را بلافاصله در انجام وظایف روزمره خود به‌کار گرفته و از آن برای افزایش سرعت عمل در پاسخگویی به مشتریان و پیگیری امور مربوط به آژانس استفاده نمایم.</li>
+        <li><strong>پرهیز از مقاومت در برابر تغییر:</strong> متعهد می‌شوم پس از استقرار نرم‌افزار، در راستای استفاده بهینه از آن همکاری کامل داشته و از ایجاد اخلال در روند یکپارچه‌سازی سیستم‌های آژانس خودداری کنم و در صورت هر گونه به‌روزرسانی خود را هماهنگ کنم.</li>
+        <li><strong>مسئولیت عدم رعایت:</strong> در صورت عدم کسب مهارت لازم یا استفاده نادرست از نرم‌افزار که منجر به کندی روند خدمات‌رسانی یا بروز خطا در امور مشتریان گردد، مسئولیت آن بر عهده اینجانب بوده و سازمان مجاز به اعمال مقررات انضباطی داخلی یا ارجاع به دوره‌های تکمیلی (با احتساب هزینه‌های مربوطه) می‌باشد.</li>
+    </ol>
+
+    <p>
+        اینجانب
+        @if(full_name && full_name != '—' && full_name != '— —')<span class="tahvil-field">{{ full_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        تأیید می‌کنم که در تاریخ
+        @if(training_date && training_date != '—' && training_date != '— —')<span class="tahvil-field">{{ training_date }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        آموزش‌های مربوط به موارد زیر را از جانب
+        @if(trainer_name && trainer_name != '—' && trainer_name != '— —')<span class="tahvil-field">{{ trainer_name }}</span>@else<span class="tahvil-field tahvil-field--empty">......................</span>@endif
+        فراگرفته‌ام:
+    </p>
+
+    @if(count(training_topics ?? []) > 0)
+    <ol class="tahvil-ol">
+        @foreach($training_topics as $topic)
+        <li>{{ topic }}</li>
+        @endforeach
+    </ol>
+    @else
+    <ol class="tahvil-ol">
+        <li><span class="tahvil-field tahvil-field--empty">...</span></li>
+        <li><span class="tahvil-field tahvil-field--empty">...</span></li>
+    </ol>
+    @endif
+@endif
+@if(doc_type == 'seal_receipt' && signed)
+    <div class="tahvil-doc-footer tahvil-doc-footer--cols">
+        <div class="tahvil-signature-block">
+            <div class="tahvil-signature-block__label">نام و نام خانوادگی</div>
+            <div class="tahvil-employee-name">{{ employee_full_name }}</div>
+            <div class="tahvil-signature-block__label">امضاء</div>
+            @if(signature_image)
+            <img class="tahvil-signature-block__img" src="{{ signature_image }}" alt="امضا">
+            @endif
+            <div class="tahvil-signature-block__line tahvil-signature-block__line--signed">امضاء</div>
+        </div>
+        <div class="tahvil-signature-block">
+            <div class="tahvil-signature-block__label">تصویر مُهر</div>
+            @if(seal_image)
+            <img class="tahvil-signature-block__img" src="{{ seal_image }}" alt="مُهر">
+            @endif
+            <div class="tahvil-signature-block__line tahvil-signature-block__line--signed">مُهر</div>
+        </div>
+    </div>
+@elseif(signed)
+    <div class="tahvil-doc-footer">
+        <div class="tahvil-doc-footer__date">
+            <strong>تاریخ:</strong>
+            @if(signed_date && signed_date != '—' && signed_date != '— —'){{ signed_date }}@else<span class="tahvil-field tahvil-field--empty">.................</span>@endif
+        </div>
+        <div class="tahvil-signature-block">
+            <div class="tahvil-signature-block__label">@if(doc_type == 'software_training')امضا@elseif(doc_type == 'mobile_receipt')امضا کانتر@elseامضاء@endif</div>
+            @if(signature_image)
+            <img class="tahvil-signature-block__img" src="{{ signature_image }}" alt="امضا">
+            <div class="tahvil-signature-block__line tahvil-signature-block__line--signed">@if(doc_type == 'software_training')امضا@elseif(doc_type == 'mobile_receipt')امضا کانتر@elseامضاء@endif</div>
+            @else
+            <div class="tahvil-signature-block__line">@if(doc_type == 'software_training')امضا@elseif(doc_type == 'mobile_receipt')امضا کانتر@elseامضاء@endif</div>
+            @endif
+        </div>
+    </div>
+@else
+    <div class="tahvil-doc-footer">
+        <div class="tahvil-doc-footer__date">
+            <strong>تاریخ:</strong> <span class="tahvil-field tahvil-field--empty">.................</span>
+        </div>
+        <div class="tahvil-signature-block">
+            <div class="tahvil-signature-block__line">@if(doc_type == 'software_training')امضا@elseif(doc_type == 'mobile_receipt')امضا کانتر@elseامضاء@endif</div>
+        </div>
+    </div>
+@endif
+    </div>
+</body>
+</html>

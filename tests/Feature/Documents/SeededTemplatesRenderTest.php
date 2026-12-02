@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Tests\Feature\Documents;
 
+use App\Models\ApiProject;
 use App\Models\Template;
 use App\Services\Documents\DocumentGenerationService;
 use App\Services\Templates\TemplateRenderService;
@@ -14,6 +15,7 @@ use Database\Seeders\TemplateSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
 use Tests\Feature\Documents\Support\FakePdf;
 use Tests\TestCase;
 
@@ -505,6 +507,203 @@ class SeededTemplatesRenderTest extends TestCase
         $this->assertStringNotContainsString('cx_19ff', $mixed);
     }
 
+    public function test_tahvil_documents_render_every_doc_type(): void
+    {
+        $renderer = $this->app->make(TemplateRenderService::class);
+        $validator = $this->app->make(TemplateSchemaValidator::class);
+        $template = Template::query()->where('slug', 'tahvil-document')->firstOrFail();
+
+        $this->assertSame('تعهدنامه‌های تحویل', $template->name);
+        $this->assertSame('tahvil', $template->category);
+        $this->assertSame('A4', $template->page_size->value);
+        $this->assertSame('portrait', $template->orientation->value);
+        $this->assertNull($template->header_html);
+        $this->assertNull($template->footer_html);
+        $this->assertFalse($template->pdfOptionsArray()['display_header_footer']);
+        $this->assertTrue($template->pdfOptionsArray()['print_background']);
+        $this->assertTrue($template->variables()->where('name', 'doc_type')->where('is_required', true)->exists());
+        $this->assertSame('42', $template->variables()->where('name', 'letterhead_mm')->value('default_value'));
+
+        $signature = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
+        $sealImage = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
+
+        $social = $this->renderTahvil($renderer, $validator, 'tahvil-social-commitment.json');
+        $this->assertStringContainsString('تعهدنامـه', $social);
+        $this->assertStringContainsString('بسمـه تعالـی', $social);
+        $this->assertStringContainsString('نگار احمدی', $social);
+        $this->assertStringContainsString('4412', $social);
+        $this->assertStringContainsString('با شماره کاری', $social);
+        $this->assertStringContainsString('مجری تبلیغات ویدئویی و ادمین پیج‌های', $social);
+        $this->assertStringContainsString('Asemanehaftom_agency', $social);
+        $this->assertStringContainsString('کپی‌برداری از محتوای تولید شده', $social);
+        $this->assertStringContainsString('1404/09/11', $social);
+        $this->assertStringNotContainsString('۱۴۰۴', $social);
+        $this->assertStringContainsString($signature, $social);
+        $this->assertStringContainsString('<img class="tahvil-signature-block__img"', $social);
+        $this->assertStringContainsString('height: 30mm', $social);
+        $this->assertNoTemplateSyntax($social);
+        $this->assertStringNotContainsString('asset://', $social);
+
+        $withoutPersonnel = $this->sample('tahvil-social-commitment.json');
+        unset($withoutPersonnel['personnel_code'], $withoutPersonnel['father_name'], $withoutPersonnel['signature_image']);
+        $withoutPersonnel['signed'] = false;
+        $blankSocial = $this->renderTahvilData($renderer, $validator, $withoutPersonnel);
+        $this->assertStringNotContainsString('با شماره کاری', $blankSocial);
+        $this->assertStringContainsString('نگار احمدی', $blankSocial);
+        $this->assertStringContainsString('class="tahvil-field tahvil-field--empty">......................</span>', $blankSocial);
+        $this->assertStringContainsString('class="tahvil-field tahvil-field--empty">.................</span>', $blankSocial);
+        $this->assertStringNotContainsString('<img class="tahvil-signature-block__img"', $blankSocial);
+        $this->assertStringNotContainsString($signature, $blankSocial);
+        $this->assertStringNotContainsString('1404/09/11', $blankSocial);
+        $this->assertNoTemplateSyntax($blankSocial);
+
+        $mobile = $this->renderTahvil($renderer, $validator, 'tahvil-mobile-receipt.json');
+        $this->assertStringContainsString('تعهد دریافت تلفن همراه', $mobile);
+        $this->assertStringContainsString('کیان رضایی', $mobile);
+        $this->assertStringContainsString('Samsung A55', $mobile);
+        $this->assertStringContainsString('شارژر و گلس', $mobile);
+        $this->assertStringContainsString('کارکرده', $mobile);
+        $this->assertStringContainsString('امضا کانتر', $mobile);
+        $this->assertStringContainsString('دستورات‌العمل‌های ابلاغی', $mobile);
+        $this->assertStringContainsString('1404/08/20', $mobile);
+        $this->assertStringNotContainsString('۱۴۰۴', $mobile);
+        $this->assertStringNotContainsString('بسمـه تعالـی', $mobile);
+        $this->assertStringNotContainsString('بسمه تعالی', $mobile);
+        $this->assertNoTemplateSyntax($mobile);
+
+        $noCondition = $this->sample('tahvil-mobile-receipt.json');
+        unset($noCondition['condition'], $noCondition['accessories']);
+        $plainMobile = $this->renderTahvilData($renderer, $validator, $noCondition);
+        $this->assertStringContainsString('<span class="tahvil-field">نو</span>', $plainMobile);
+        $this->assertStringContainsString('با متعلقات', $plainMobile);
+        $this->assertStringNotContainsString('شارژر و گلس', $plainMobile);
+        $this->assertStringNotContainsString('کارکرده', $plainMobile);
+
+        $physical = $this->renderTahvil($renderer, $validator, 'tahvil-physical-equipment.json');
+        $this->assertStringContainsString('تعهدنامه دریافت تجهیزات فیزیکی', $physical);
+        $this->assertStringContainsString('سارا محمدی', $physical);
+        $this->assertStringContainsString("لپ‌تاپ Lenovo ThinkPad\nشارژر ۶۵ وات", $physical);
+        $this->assertStringContainsString('دستورالعمل‌های ابلاغی', $physical);
+        $this->assertStringContainsString('در خصوص استفاده', $physical);
+        $this->assertStringNotContainsString('دستورات‌العمل‌های', $physical);
+        $this->assertStringNotContainsString('درخصوص استفاده', $physical);
+        $this->assertStringContainsString('1404/07/02', $physical);
+        $this->assertStringContainsString('امضاء', $physical);
+        $this->assertNoTemplateSyntax($physical);
+
+        $seal = $this->renderTahvil($renderer, $validator, 'tahvil-seal-receipt.json');
+        $this->assertStringContainsString('بسمه تعالی', $seal);
+        $this->assertStringContainsString('تعهد نامه مُهر', $seal);
+        $this->assertStringContainsString('سعید روانفر', $seal);
+        $this->assertStringContainsString('تصویر مُهر در فرم منعکس می‌باشد', $seal);
+        $this->assertStringContainsString('مهر حسابداری', $seal);
+        $this->assertStringContainsString('مهدی کرمی', $seal);
+        $this->assertStringContainsString($signature, $seal);
+        $this->assertStringContainsString($sealImage, $seal);
+        $this->assertSame(2, substr_count($seal, '<img class="tahvil-signature-block__img"'));
+        $this->assertStringContainsString('tahvil-seal-preview', $seal);
+        $this->assertStringNotContainsString('1404/06/15', $seal);
+        $this->assertNoTemplateSyntax($seal);
+
+        $unsignedSeal = $this->sample('tahvil-seal-receipt.json');
+        $unsignedSeal['signed'] = false;
+        $unsignedSealHtml = $this->renderTahvilData($renderer, $validator, $unsignedSeal);
+        $this->assertStringContainsString($sealImage, $unsignedSealHtml);
+        $this->assertStringContainsString('tahvil-seal-preview', $unsignedSealHtml);
+        $this->assertStringNotContainsString('<img class="tahvil-signature-block__img"', $unsignedSealHtml);
+        $this->assertStringNotContainsString($signature, $unsignedSealHtml);
+        $this->assertStringContainsString('class="tahvil-field tahvil-field--empty">.................</span>', $unsignedSealHtml);
+
+        $sim = $this->renderTahvil($renderer, $validator, 'tahvil-simcard-receipt.json');
+        $this->assertStringContainsString('تعهدنامه دریافت سیم کارت', $sim);
+        $this->assertStringContainsString('اینجانب خانم / آقای', $sim);
+        $this->assertStringContainsString('الهام رضایی', $sim);
+        $this->assertStringContainsString('09121234567', $sim);
+        $this->assertStringContainsString('۲۰۰,۰۰۰ ریال', $sim);
+        $this->assertStringContainsString('Delete Account', $sim);
+        $this->assertStringContainsString('1404/09/01', $sim);
+        $this->assertStringNotContainsString('۱۴۰۴', $sim);
+        $this->assertStringContainsString('امضاء', $sim);
+        $this->assertNoTemplateSyntax($sim);
+
+        $software = $this->renderTahvil($renderer, $validator, 'tahvil-software-training.json');
+        $this->assertStringContainsString('فرم تعهدنامه شرکت در دوره آموزشی و به‌کارگیری نرم‌افزار', $software);
+        $this->assertStringContainsString('بهروز نادری', $software);
+        $this->assertStringContainsString('نرم‌افزار رزرواسیون', $software);
+        $this->assertStringContainsString('رضا نوری', $software);
+        $this->assertStringContainsString('تلاش برای تسلط کامل', $software);
+        $this->assertStringContainsString('<li>صدور بلیط</li>', $software);
+        $this->assertStringContainsString('<li>ثبت هتل</li>', $software);
+        $this->assertStringContainsString('<li>گزارش فروش</li>', $software);
+        $this->assertStringContainsString('1404/09/05', $software);
+        $this->assertStringNotContainsString('۱۴۰۴', $software);
+        $this->assertStringContainsString($signature, $software);
+        $this->assertStringNotContainsString('امضاء', $software);
+        $this->assertNoTemplateSyntax($software);
+
+        $noTopics = $this->sample('tahvil-software-training.json');
+        $noTopics['training_topics'] = [];
+        $noTopics['signed'] = false;
+        unset($noTopics['signature_image']);
+        $emptyTopics = $this->renderTahvilData($renderer, $validator, $noTopics);
+        $this->assertSame(2, substr_count($emptyTopics, 'tahvil-field tahvil-field--empty">...</span>'));
+        $this->assertStringNotContainsString('<li>صدور بلیط</li>', $emptyTopics);
+        $this->assertStringNotContainsString('<img class="tahvil-signature-block__img"', $emptyTopics);
+
+        $taller = $this->sample('tahvil-social-commitment.json');
+        $taller['letterhead_mm'] = 50;
+        $tallerHtml = $this->renderTahvilData($renderer, $validator, $taller);
+        $this->assertStringContainsString('height: 38mm', $tallerHtml);
+
+        try {
+            $validator->validate($template, ['doc_type' => 'as7-html']);
+            $this->fail('Expected a ValidationException.');
+        } catch (ValidationException $exception) {
+            $this->assertArrayHasKey('data.doc_type', $exception->errors());
+        }
+    }
+
+    public function test_tahvil_migration_grants_the_template_to_flight_ticket_projects(): void
+    {
+        $tahvil = Template::query()->where('slug', 'tahvil-document')->firstOrFail();
+        $flight = Template::query()->where('slug', 'flight-ticket')->firstOrFail();
+        $hotel = Template::query()->where('slug', 'hotel-voucher')->firstOrFail();
+
+        $restricted = ApiProject::factory()->create();
+        $restricted->templates()->attach($flight->id);
+
+        $other = ApiProject::factory()->create();
+        $other->templates()->attach($hotel->id);
+
+        $open = ApiProject::factory()->create();
+
+        $migration = require database_path('migrations/2026_12_02_120000_seed_tahvil_document_template.php');
+        $migration->up();
+
+        $this->assertFalse($restricted->fresh()->canUseTemplate($tahvil));
+        $this->assertFalse($other->fresh()->canUseTemplate($tahvil));
+        $this->assertTrue($open->fresh()->canUseTemplate($tahvil));
+
+        $previousEnv = $this->app['env'];
+        $this->app->instance('env', 'production');
+
+        try {
+            $this->assertFalse($this->app->runningUnitTests());
+            $migration->up();
+        } finally {
+            $this->app->instance('env', $previousEnv);
+        }
+
+        $tahvil = Template::query()->where('slug', 'tahvil-document')->firstOrFail();
+        $this->assertSame(TravelDocumentCatalog::html('tahvil-document.html'), $tahvil->html);
+        $this->assertNull($tahvil->footer_html);
+        $this->assertSame('نسخه اولیه (Seeder)', $tahvil->versions()->first()?->note);
+        $this->assertTrue($restricted->fresh()->canUseTemplate($tahvil));
+        $this->assertFalse($other->fresh()->canUseTemplate($tahvil));
+        $this->assertTrue($open->fresh()->canUseTemplate($tahvil));
+        $this->assertSame(0, $open->templates()->count());
+    }
+
     /**
      * One passenger on یزد → تهران, the show_abs example (reservation 43123).
      *
@@ -563,6 +762,26 @@ class SeededTemplatesRenderTest extends TestCase
     /**
      * @return array<string, mixed>
      */
+    private function renderTahvil(TemplateRenderService $renderer, TemplateSchemaValidator $validator, string $sample): string
+    {
+        return $this->renderTahvilData($renderer, $validator, $this->sample($sample));
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     */
+    private function renderTahvilData(TemplateRenderService $renderer, TemplateSchemaValidator $validator, array $data): string
+    {
+        $template = Template::query()->where('slug', 'tahvil-document')->firstOrFail();
+
+        return $renderer->render($template, $validator->validate($template, $data))->html;
+    }
+
+    private function assertNoTemplateSyntax(string $html): void
+    {
+        $this->assertDoesNotMatchRegularExpression('/\{\{|\{!!|@if\b|@elseif\b|@else\b|@endif\b|@foreach\b|@endforeach\b/', $html);
+    }
+
     private function renderSample(TemplateRenderService $renderer, TemplateSchemaValidator $validator, string $slug, string $sample): string
     {
         $template = Template::query()->where('slug', $slug)->firstOrFail();

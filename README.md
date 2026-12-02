@@ -166,7 +166,7 @@ API_KEY_HASH_SALT=   # خروجی: openssl rand -hex 32  (در لوکال ثاب
 & $php artisan migrate --seed
 ```
 
-این دستور `SettingsSeeder`، `AdminUserSeeder`، `AssetSeeder` (فونت‌های Vazirmatn)، `TemplateSeeder` (قالب‌های `hotel-voucher`، `accommodation-voucher`، `flight-ticket`، `tour-voucher`، `insurance-voucher`، `visa-voucher`، `cip-voucher`، `reservation-document`، `invoice-standard`، `tour-itinerary`) و در محیط `local`/`testing` پروژهٔ نمایشی `demo-project` را می‌سازد. کلید API نمایشی در خروجی `db:seed` **یک‌بار** چاپ می‌شود. روی سرور، `migrate` همان واچر اقامت و بلیط را هم می‌سازد تا بعد از deploy در دیتابیس باشند.
+این دستور `SettingsSeeder`، `AdminUserSeeder`، `AssetSeeder` (فونت‌های Vazirmatn)، `TemplateSeeder` (قالب‌های `hotel-voucher`، `accommodation-voucher`، `flight-ticket`، `tour-voucher`، `insurance-voucher`، `visa-voucher`، `cip-voucher`، `reservation-document`، `tahvil-document`، `invoice-standard`، `tour-itinerary`) و در محیط `local`/`testing` پروژهٔ نمایشی `demo-project` را می‌سازد. کلید API نمایشی در خروجی `db:seed` **یک‌بار** چاپ می‌شود. روی سرور، `migrate` همان واچر اقامت و بلیط را هم می‌سازد تا بعد از deploy در دیتابیس باشند.
 
 6) ساخت assetهای فرانت‌اند:
 
@@ -725,6 +725,23 @@ export PDF_API_KEY="pdfsvc_xxx"
 ```
 
 اسکریپت موارد سلامت، تولید هم‌زمان (assert هدر `%PDF`)، رندر قالب فارسی، قالب چندصفحه‌ای، صف، دانلود امضاشده و (اختیاری) rate limit را بررسی می‌کند. جزئیات در [docs/TESTING.md](docs/TESTING.md).
+
+## تعهدنامه‌های تحویل (`tahvil-document`)
+
+صفحهٔ `https://asemanhaftom.ir/dashboard/tahvil/{id}` برگهٔ A4 را با یکی از شش `doc_type` می‌سازد. PDF همان برگه است و باید به `POST /api/v1/documents/generate` با اسلاگ `tahvil-document` برود، نه `as7-html`.
+
+| `doc_type` | عنوان |
+| --- | --- |
+| `social_commitment` | تعهدنامـه (شبکه‌های اجتماعی) |
+| `mobile_receipt` | تعهد دریافت تلفن همراه |
+| `physical_equipment` | تعهدنامه دریافت تجهیزات فیزیکی |
+| `seal_receipt` | تعهد نامه مُهر |
+| `simcard_receipt` | تعهدنامه دریافت سیم کارت |
+| `software_training` | فرم تعهدنامه شرکت در دوره آموزشی و به‌کارگیری نرم‌افزار |
+
+فقط `doc_type` الزامی است. بقیه: `submission_id`، `full_name`، `father_name`، `code_meli`، `personnel_code`، `position`، `department`، `delivery_date`، `item_model`، `accessories`، `condition`، `item_description` (حداکثر ۲۰۰۰ نویسه)، `seal_description`، `mobile_number`، `software_name`، `training_date`، `trainer_name`، `training_topics` (آرایهٔ رشته)، `employee_full_name`، `signed`، `signed_date`، `signature_image`، `seal_image`، `letterhead_mm` (پیش‌فرض ۴۲).
+
+تاریخ‌ها را جلالی و با رقم لاتین بفرستید (`1404/09/11`). تصویر امضا و مُهر `data:image/...;base64,...` است و فقط وقتی `signed` true باشد تصویر امضا چاپ می‌شود. نمونه: `resources/templates/samples/tahvil-*.json`.
 
 ## مستندات
 
